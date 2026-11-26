@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "warpwheel",
+	"version": "${version}",
+	"name": "Warp Wheel",
+	"description": "Simple warps for survival with no commands or cheats needed. Save spots, then warp back from a small menu opened by a key or from Controlify's radial menu. Free by default; config/warpwheel.json can add an XP or ender pearl cost and a cooldown.",
+	"authors": ["Uipg9"],
+	"contact": {
+		"sources": "https://github.com/Uipg9/warpwheel"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/warpwheel/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.brian.warpwheel.Warpwheel"],
+		"client": ["dev.brian.warpwheel.client.WarpwheelClient"],
+		"controlify": ["dev.brian.warpwheel.client.WarpwheelControlify"],
+		"fabric-client-gametest": ["dev.brian.warpwheel.client.WarpwheelClientGameTest"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"controlify": "*"
+	}
+}
