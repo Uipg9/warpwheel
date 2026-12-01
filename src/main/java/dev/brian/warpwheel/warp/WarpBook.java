@@ -2,7 +2,6 @@ package dev.brian.warpwheel.warp;
 
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,7 +23,6 @@ public final class WarpBook {
 	public record Err(String reason) implements Result {}
 
 	private final List<Warp> warps = new ArrayList<>();
-	private final List<Warp> view = Collections.unmodifiableList(warps);
 
 	public WarpBook() {}
 
@@ -48,7 +46,7 @@ public final class WarpBook {
 			sb.append(c);
 		}
 		String s = sb.toString().trim();
-		if (s.length() > MAX_NAME_LENGTH) s = s.substring(0, MAX_NAME_LENGTH).trim();
+		if (s.length() > MAX_NAME_LENGTH) s = truncate(s, MAX_NAME_LENGTH).trim();
 		return s.isEmpty() ? Optional.empty() : Optional.of(s);
 	}
 
@@ -56,7 +54,7 @@ public final class WarpBook {
 		String coords = " " + x + ", " + z;
 		String biome = sanitizeName(biomeName).orElse("Warp");
 		int room = MAX_NAME_LENGTH - coords.length();
-		if (biome.length() > room) biome = biome.substring(0, Math.max(0, room)).trim();
+		if (biome.length() > room) biome = room <= 0 ? "" : truncate(biome, room).trim();
 		return sanitizeName(biome + coords).orElse("Warp");
 	}
 
@@ -91,8 +89,16 @@ public final class WarpBook {
 		return idx < 0 ? Optional.empty() : Optional.of(warps.get(idx));
 	}
 
+	/** Immutable snapshot: safe to hand to a payload that is encoded later on the network thread. */
 	public List<Warp> list() {
-		return view;
+		return List.copyOf(warps);
+	}
+
+	/** {@code s} cut to at most {@code max} chars without splitting a surrogate pair. */
+	private static String truncate(String s, int max) {
+		if (s.length() <= max) return s;
+		int end = Character.isHighSurrogate(s.charAt(max - 1)) ? max - 1 : max;
+		return s.substring(0, end);
 	}
 
 	public int size() {
@@ -114,7 +120,7 @@ public final class WarpBook {
 			String suffix = " (" + n + ")";
 			String trimmedBase = base;
 			if (trimmedBase.length() + suffix.length() > MAX_NAME_LENGTH) {
-				trimmedBase = trimmedBase.substring(0, MAX_NAME_LENGTH - suffix.length()).trim();
+				trimmedBase = truncate(trimmedBase, MAX_NAME_LENGTH - suffix.length()).trim();
 			}
 			String candidate = trimmedBase + suffix;
 			if (!taken(candidate, ignoreIndex)) return candidate;

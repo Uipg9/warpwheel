@@ -67,4 +67,13 @@ class WarpRulesTest {
 		assertEquals(Optional.of(5), WarpRules.distance(w, "minecraft:overworld", 0, 64, 0));
 		assertTrue(WarpRules.distance(w, "minecraft:the_nether", 0, 64, 0).isEmpty());
 	}
+
+	@Test
+	void addRefusedWhenDeadOrInVoid() {
+		assertEquals(Optional.empty(), WarpRules.addProblem(false, 64.0, -64));
+		assertEquals(Optional.empty(), WarpRules.addProblem(false, -64.0, -64));
+		assertEquals(Optional.of(WarpRules.CANT_NOW), WarpRules.addProblem(true, 64.0, -64));
+		assertEquals(Optional.of(WarpRules.CANT_NOW), WarpRules.addProblem(false, -64.5, -64));
+		assertEquals(Optional.of(WarpRules.CANT_NOW), WarpRules.addProblem(false, -200.0, -64));
+	}
 }

@@ -8,6 +8,7 @@ public final class WarpRules {
 	/** Translation-key suffixes for refusal messages (prefixed with {@code message.warpwheel.}). */
 	public static final String NEED_XP = "need_xp";
 	public static final String NEED_PEARLS = "need_pearls";
+	public static final String CANT_NOW = "cant_now";
 
 	private WarpRules() {}
 
@@ -41,6 +42,11 @@ public final class WarpRules {
 			case ENDER_PEARLS -> enderPearls >= cfg.costAmount() ? Optional.empty() : Optional.of(NEED_PEARLS);
 			case NONE -> Optional.empty();
 		};
+	}
+
+	/** Why the player can't save a warp here (dead/dying, or below the level's build floor), or empty if they can. */
+	public static Optional<String> addProblem(boolean deadOrDying, double y, int minBuildHeight) {
+		return deadOrDying || y < minBuildHeight ? Optional.of(CANT_NOW) : Optional.empty();
 	}
 
 	/** Whole seconds (rounded up) until the next warp is allowed; 20 ticks per second. */

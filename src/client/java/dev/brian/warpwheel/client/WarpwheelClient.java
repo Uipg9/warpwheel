@@ -7,6 +7,7 @@ import dev.brian.warpwheel.network.WarpRequest;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -49,6 +50,8 @@ public class WarpwheelClient implements ClientModInitializer {
 				}
 			}
 		});
+		// Don't show the previous world's warps when joining another one.
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> WarpScreen.clearCache());
 	}
 
 	/** Opens the warp screen; if the server doesn't have the mod, says so instead. */

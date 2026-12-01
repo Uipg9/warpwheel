@@ -8,6 +8,9 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Server-side warp settings, read from a small JSON file. */
 public record WarpConfig(CostType costType, int costAmount, int cooldownSeconds) {
@@ -15,6 +18,7 @@ public record WarpConfig(CostType costType, int costAmount, int cooldownSeconds)
 
 	public static final WarpConfig DEFAULT = new WarpConfig(CostType.NONE, 1, 0);
 
+	private static final Logger LOGGER = LoggerFactory.getLogger("warpwheel");
 	private static final int MAX_COST = 64;
 	private static final int MAX_COOLDOWN = 3600;
 	private static final String COMMENT =
@@ -33,11 +37,12 @@ public record WarpConfig(CostType costType, int costAmount, int cooldownSeconds)
 		}
 		try {
 			JsonObject obj = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-			CostType type = CostType.valueOf(obj.get("costType").getAsString());
+			CostType type = CostType.valueOf(obj.get("costType").getAsString().trim().toUpperCase(Locale.ROOT));
 			int amount = clamp(intOr(obj.get("costAmount"), DEFAULT.costAmount), 0, MAX_COST);
 			int cooldown = clamp(intOr(obj.get("cooldownSeconds"), DEFAULT.cooldownSeconds), 0, MAX_COOLDOWN);
 			return new WarpConfig(type, amount, cooldown);
 		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Could not read {} ({}); using defaults: free warps, no cooldown", file, e.toString());
 			return DEFAULT;
 		}
 	}

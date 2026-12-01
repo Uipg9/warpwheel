@@ -168,4 +168,37 @@ class WarpBookTest {
 			assertTrue(obj.has(k), k);
 		}
 	}
+
+	@Test
+	void listIsSnapshotNotLiveView() {
+		WarpBook book = new WarpBook();
+		book.add(warp("A"));
+		List<Warp> sent = book.list();
+		book.add(warp("B"));
+		book.remove("A");
+		assertEquals(List.of("A"), sent.stream().map(Warp::name).toList());
+	}
+
+	private static boolean hasLoneSurrogate(String s) {
+		return s.codePoints().anyMatch(cp -> Character.charCount(cp) == 1 && Character.isSurrogate((char) cp));
+	}
+
+	@Test
+	void sanitizeTruncatesOnCodePointBoundary() {
+		String name = WarpBook.sanitizeName("a".repeat(31) + "😀").orElseThrow();
+		assertFalse(hasLoneSurrogate(name), name);
+		assertEquals("a".repeat(31), name);
+	}
+
+	@Test
+	void dedupeTruncatesOnCodePointBoundary() {
+		WarpBook book = new WarpBook();
+		String raw = "a".repeat(27) + "😀" + "aaa";
+		assertEquals(new WarpBook.Ok(raw), book.add(warp(raw)));
+		WarpBook.Ok second = assertInstanceOf(WarpBook.Ok.class, book.add(warp(raw)));
+		assertFalse(hasLoneSurrogate(second.name()), second.name());
+		assertTrue(second.name().length() <= WarpBook.MAX_NAME_LENGTH);
+		assertEquals("a".repeat(27) + " (2)", second.name());
+		assertTrue(book.get(second.name()).isPresent());
+	}
 }

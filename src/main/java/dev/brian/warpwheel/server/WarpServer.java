@@ -58,6 +58,8 @@ public final class WarpServer {
 	}
 
 	private static Component add(WarpBook book, WarpData data, ServerPlayer player, String requestedName) {
+		Optional<String> problem = WarpRules.addProblem(player.isDeadOrDying(), player.getY(), player.level().getMinY());
+		if (problem.isPresent()) return msg(problem.get());
 		String name = requestedName;
 		if (WarpBook.sanitizeName(name).isEmpty()) {
 			BlockPos pos = player.blockPosition();

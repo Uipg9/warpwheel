@@ -50,6 +50,11 @@ public class WarpScreen extends Screen {
 		costLine = payload.cost();
 	}
 
+	static void clearCache() {
+		cached = List.of();
+		costLine = Component.empty();
+	}
+
 	public static List<Warp> warps() {
 		return cached;
 	}

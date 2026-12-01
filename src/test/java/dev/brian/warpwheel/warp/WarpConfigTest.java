@@ -68,4 +68,11 @@ class WarpConfigTest {
 		assertTrue(new WarpConfig(WarpConfig.CostType.XP_LEVELS, 0, 0).isFree());
 		assertFalse(new WarpConfig(WarpConfig.CostType.XP_LEVELS, 1, 0).isFree());
 	}
+
+	@Test
+	void costTypeIsCaseInsensitive() throws Exception {
+		Path file = dir.resolve("c.json");
+		Files.writeString(file, "{\"costType\":\"xp_levels\",\"costAmount\":2,\"cooldownSeconds\":5}");
+		assertEquals(new WarpConfig(WarpConfig.CostType.XP_LEVELS, 2, 5), WarpConfig.load(file));
+	}
 }
