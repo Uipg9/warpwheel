@@ -3,6 +3,7 @@ package dev.brian.warpwheel.network;
 import dev.brian.warpwheel.Warpwheel;
 import dev.brian.warpwheel.warp.Warp;
 import java.util.List;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -18,7 +19,7 @@ public record WarpListPayload(List<Warp> warps, Component status, Component cost
 	public static final Type<WarpListPayload> TYPE = new Type<>(Warpwheel.id("list"));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, WarpListPayload> CODEC = StreamCodec.composite(
-		ByteBufCodecs.fromCodec(Warp.CODEC.listOf()), WarpListPayload::warps,
+		ByteBufCodecs.fromCodec(Warp.CODEC.listOf(), NbtAccounter::defaultQuota), WarpListPayload::warps,
 		ComponentSerialization.STREAM_CODEC, WarpListPayload::status,
 		ComponentSerialization.STREAM_CODEC, WarpListPayload::cost,
 		WarpListPayload::new);

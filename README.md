@@ -1,6 +1,6 @@
 # Warp Wheel
 
-Simple warps for Minecraft **26.3** (Fabric). Works in single-player survival with **cheats off**: no commands needed.
+Simple warps for Minecraft **26.4** (Fabric). Works in single-player survival with **cheats off**: no commands needed.
 
 ![icon](src/main/resources/assets/warpwheel/icon.png)
 
